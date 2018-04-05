@@ -141,3 +141,20 @@ function process {
  
 }
 </pre>
+
+=Date & Time=
+
+==Echo Current Date and Time==
+<pre>
+echo "$(date +%Y-%m-%d\ %H:%M:%S)";
+</pre>
+
+==Compute Time Elapsed==
+<pre>
+# Measure how long it takes
+start_time=$(date +%s);
+...
+ 
+finish_time=$(date +%s)
+timetaken=$((finish_time - start_time));
+</pre>

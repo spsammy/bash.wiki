@@ -1,0 +1,150 @@
+__TOC__
+
+=Directory of the script=
+Get the absolute directory of the script.
+
+<pre>
+absScriptDir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"; # get the absolute path to this file's directory
+ 
+source "$absScriptDir/conf/$(hostname).config"
+</pre>
+
+
+=Lockfile=
+All cron tasks must have a lockfile guard for accidentally running the script twice.  http://stackoverflow.com/questions/1715137/the-best-way-to-ensure-only-1-copy-of-bash-script-is-running
+
+==Ensure procfile is available==
+<pre>
+###############################################################################
+# Test if the command is installed.
+#
+# Params:
+#   command     The command to be tested
+# Returns:
+#   0 on success, 1 on error.
+
+function test_command_installed(){
+    local command=$1;
+
+    local retValue=0;
+    type "$command" &> /dev/null;
+    if [ $? -ne 0 ]; then
+        echo "$red I require [$command] but it's not installed. $reset";
+        retValue=1;
+    fi
+
+    return $retValue;
+
+}
+test_command_installed "lockfile";
+if [ $? -ne $OK_EXIT_CODE ]; then
+    cleanup_and_exit $ERROR_EXIT_CODE;
+fi
+</pre>
+
+==Use lockfile==
+<pre>
+lockFile=/var/tmp/hotspare_lockfile.tmp
+...
+
+# now use the lockfile
+lockfile -r 0 "$lockFile" || { echo "Lockfile indicates this script is still running. Exiting."; exit 1;}
+
+
+# clean up
+rm -f "$lockFile";
+</pre>
+
+=Lockfile Guard (old)=
+All cron tasks must have a lockfile guard for accidentally running the script twice.
+
+<pre>
+#!/bin/bash
+script_name=$(basename $0);
+lock_file="/var/tmp/$script_name.pid";
+
+source /var/sp360/admin-scripts/common/lockfile.lib.sh
+add_lockfile "$lock_file"
+
+# -----
+echo 'Simulated processing.'
+sleep 3000
+# -----
+
+remove_lockfile "$lock_file"
+</pre>
+This version uses the path of the file.  It's useful when we have two copies of the same script running (one for QA one for PROD)
+
+<pre>
+#!/bin/bash
+absScriptDir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"; # get the absolute path to this file's directory
+pidName=$(echo "$absScriptDir" | sed "s|/|_|g" ); # change the sed delimited to |, then replace / with _
+pidName=$(echo "$pidName" | sed 's/.\(.*\)/\1/'); # remove the leading character (which is "_")
+LOCKFILE="/var/tmp/$pidName.pid";
+echo "Adding the lockfile $LOCKFILE";
+echo "Start $(date +%Y-%m-%d\ %H:%M:%S)";
+add_lockfile "$LOCKFILE"
+startTime="$(date +%s)";
+
+
+...
+ 
+timeTaken="$(($(date +%s)-startTime))";
+echo "Finished $( date +'%y-%m-%d %T')";
+echo "Time taken in seconds: ${timeTaken}"
+echo "End $(date +%Y-%m-%d\ %H:%M:%S)";
+echo "Going to remove the lockfile $LOCKFILE";
+remove_lockfile "$LOCKFILE"
+</pre>
+
+=Check a command is installed=
+<pre>
+function test_command_installed(){
+	
+lockfile -v  || { echo >&2 "$red I require lockfile but it's not installed. 'yum install procmail' to get it.  Aborting. $reset"; exit 1;}
+}
+</pre>
+=Check for Sudo=
+<pre>
+if [ "$EUID" -ne 0 ];                                                                                                  
+then                                                                                                                    
+    echo "Should be run as sudo";                                                                                       
+    exit                                                                                                                
+fi
+</pre>
+
+=Check script arguments=
+Fixed number of parameters
+
+<pre>
+# Check for proper number of command line args.
+EXPECTED_ARGS=1
+E_BADARGS=65
+
+if [ $# -ne $EXPECTED_ARGS ]
+then
+  echo "Usage: `basename $0` minutes"
+  echo "Usage: `basename $0` 5"
+  echo "Usage: `basename $0` 1"
+  exit $E_BADARGS
+fi
+</pre>
+
+Variable number of parameters
+
+<pre>
+MIN_EXPECTED_ARGS=1
+MAX_EXPECTED_ARGS=3
+E_BADARGS=65
+if [ $# -lt $MIN_EXPECTED_ARGS ] || [ $# -gt $MAX_EXPECTED_ARGS ]
+then
+  echo "Usage: `basename $0` debug-level [dontwipe] [html-colour]"
+  echo "Usage: `basename $0` debug"
+  echo "Usage: `basename $0` debug dontwipe html-colour"
+  echo "Usage: `basename $0` info"
+  echo "Usage: `basename $0` warning"
+  echo "Usage: `basename $0` error"
+  echo "Debug flag is mandatory. If 'dontwipe' appears then we skip the question to delete existing files (we do not delete). html-colour should be used to output html colour instead of tput codes ";
+  exit $E_BADARGS
+fi
+</pre>

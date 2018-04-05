@@ -183,3 +183,28 @@ echo "$green Everything passed! $reset";
 <pre>
 TMP_DIR=$(mktemp -d 2>/dev/null || mktemp -d -t 'mytmpdir') # from https://unix.stackexchange.com/questions/30091/fix-or-alternative-for-mktemp-in-os-x
 </pre>
+
+=Sanity Check Function Arguments=
+
+# Create this sanity check function <pre>################################################################################
+# Function to test if a variable has a value or not. If there is not value, we
+# output an error to the log.
+#
+# Use like:
+#     sanity_check  "sectionName";
+#
+# variable_name: the name of the variable to test. Should not have the $ sign. e.g. "startId"
+#
+# Nothing returned.
+function sanity_check(){
+    local variable_name=$1;
+    local command="$";
+    command+="$variable_name";
+    local value;
+    eval "value=$command";
+    if [ ! -n "$value" ];
+    then
+        log_error "Error! $yellow[$variable_name]$reset is undefined!";
+    fi
+}</pre>
+

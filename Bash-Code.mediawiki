@@ -186,7 +186,9 @@ TMP_DIR=$(mktemp -d 2>/dev/null || mktemp -d -t 'mytmpdir') # from https://unix.
 
 =Sanity Check Function Arguments=
 
-# Create this sanity check function <pre>################################################################################
+# Create this sanity check function 
+<pre>
+################################################################################
 # Function to test if a variable has a value or not. If there is not value, we
 # output an error to the log.
 #
@@ -206,5 +208,23 @@ function sanity_check(){
     then
         log_error "Error! $yellow[$variable_name]$reset is undefined!";
     fi
-}</pre>
+}
+</pre>
+# Use it like so 
+<pre>
+function process {
+    local table_name=$1;
+    local table_columns=$2;
+    local sectionName=$3;
+    local filename=$4;
+    # Sanity check the inputs
+    sanity_check  "table_name";
+    sanity_check  "table_columns";
+    sanity_check  "sectionName";
+    sanity_check  "filename";
 
+
+...
+ 
+}
+</pre>

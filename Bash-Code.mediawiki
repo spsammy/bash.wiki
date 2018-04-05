@@ -175,16 +175,11 @@ echo "$green Everything passed! $reset";
 
 ==How To Specify Temp Files==
 # Putting files in /var/tmp means they will be automatically deleted after 30 days.
-# Create a temp file with a random number in the name.
-<pre>
-tempFile=./tempfile.$RANDOM.tmp
-</pre>
-# Create a temp file with the date-time in it.
-<pre>
-tempFile=$(date +%Y%m%d%H%M%S).tmp
-</pre>
+# Create a temp file with a random number in the name. <pre>tempFile=./tempfile.$RANDOM.tmp</pre>
+# Create a temp file with the date-time in it.<pre>tempFile=$(date +%Y%m%d%H%M%S).tmp</pre>
 
 ==How to Specify Temp Dir==
+
 <pre>
 TMP_DIR=$(mktemp -d 2>/dev/null || mktemp -d -t 'mytmpdir') # from https://unix.stackexchange.com/questions/30091/fix-or-alternative-for-mktemp-in-os-x
 </pre>

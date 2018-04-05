@@ -108,3 +108,19 @@ cd /var/sp360/admin-scripts/system.monitoring
 # Send the status report
 59 5,14,17,23 * * *    sp360.scripts /var/sp360/admin-scripts/system.monitoring/system.monitoring.cron.driver.sh >>  /var/tmp/system.monitoring.2.cron.$(/bin/date +\%Y\%m\%d).log
 </pre> 
+
+=How To Specify Log Files In Crontab=
+
+Following from the How To Specify Temp Files we
+
+# Write to /var/tmp
+# Use a date in the log (so we get a new one per day)
+
+example:
+<pre>
+################################################################################
+# Jira SP360-132 Clean up /var/tmp
+# Run every morning just after midnight
+38 12 * * *      root    /var/sp360/admin-scripts/workarounds/jira_SP360-132.sh >> /var/tmp/jira_SP360-32.$(/bin/date +\%Y\%m\%d).log
+################################################################################
+</pre>

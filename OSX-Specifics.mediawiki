@@ -1,0 +1,7 @@
+__TOC__
+
+=Core Count=
+Get the number of cores. From https://stackoverflow.com/questions/1715580/how-to-discover-number-of-logical-cores-on-mac-os-x
+<pre>
+sysctl -n hw.ncpu
+</pre>

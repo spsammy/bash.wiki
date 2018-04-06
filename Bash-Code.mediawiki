@@ -11,21 +11,6 @@ source "$absScriptDir/conf/$(hostname).config"
 
 
 =Checks=
-==Check a command is installed==
-<pre>
-function test_command_installed(){
-	
-lockfile -v  || { echo >&2 "$red I require lockfile but it's not installed. 'yum install procmail' to get it.  Aborting. $reset"; exit 1;}
-}
-</pre>
-==Check for Sudo==
-<pre>
-if [ "$EUID" -ne 0 ];                                                                                                  
-then                                                                                                                    
-    echo "Should be run as sudo";                                                                                       
-    exit                                                                                                                
-fi
-</pre>
 
 ==Check script arguments==
 Fixed number of parameters
@@ -63,41 +48,7 @@ then
 fi
 </pre>
 
-=Output colours=
-
-<pre>
-# Do not set tput if the terminal can not cope
-colour_check=$(tput colors 2> /dev/null );
-if [ "$colour_check" != "" ];
-then
-    # For colours
-    red=$(tput setaf 1);
-    green=$(tput setaf 2);
-    blue=$(tput setaf 4);
-    yellow=$(tput setaf 3);
-    purple=$(tput setaf 5);
-    cyan=$(tput setaf 6);
-    white=$(tput setaf 7);
-    reset=$(tput sgr0);
-fi
-
-echo "$green Everything passed! $reset";
-</pre>
-
-=Specify=
-
-==How To Specify Temp Files==
-# Putting files in /var/tmp means they will be automatically deleted after 30 days.
-# Create a temp file with a random number in the name. <pre>tempFile=./tempfile.$RANDOM.tmp</pre>
-# Create a temp file with the date-time in it.<pre>tempFile=$(date +%Y%m%d%H%M%S).tmp</pre>
-
-==How to Specify Temp Dir==
-
-<pre>
-TMP_DIR=$(mktemp -d 2>/dev/null || mktemp -d -t 'mytmpdir') # from https://unix.stackexchange.com/questions/30091/fix-or-alternative-for-mktemp-in-os-x
-</pre>
-
-=Sanity Check Function Arguments=
+==Check function arguments==
 
 # Create this sanity check function 
 <pre>
@@ -141,6 +92,56 @@ function process {
  
 }
 </pre>
+==Check a command is installed==
+<pre>
+function test_command_installed(){
+	
+lockfile -v  || { echo >&2 "$red I require lockfile but it's not installed. 'yum install procmail' to get it.  Aborting. $reset"; exit 1;}
+}
+</pre>
+==Check for Sudo==
+<pre>
+if [ "$EUID" -ne 0 ];                                                                                                  
+then                                                                                                                    
+    echo "Should be run as sudo";                                                                                       
+    exit                                                                                                                
+fi
+</pre>
+
+=Output colours=
+
+<pre>
+# Do not set tput if the terminal can not cope
+colour_check=$(tput colors 2> /dev/null );
+if [ "$colour_check" != "" ];
+then
+    # For colours
+    red=$(tput setaf 1);
+    green=$(tput setaf 2);
+    blue=$(tput setaf 4);
+    yellow=$(tput setaf 3);
+    purple=$(tput setaf 5);
+    cyan=$(tput setaf 6);
+    white=$(tput setaf 7);
+    reset=$(tput sgr0);
+fi
+
+echo "$green Everything passed! $reset";
+</pre>
+
+=Specify=
+
+==How To Specify Temp Files==
+# Putting files in /var/tmp means they will be automatically deleted after 30 days.
+# Create a temp file with a random number in the name. <pre>tempFile=./tempfile.$RANDOM.tmp</pre>
+# Create a temp file with the date-time in it.<pre>tempFile=$(date +%Y%m%d%H%M%S).tmp</pre>
+
+==How to Specify Temp Dir==
+
+<pre>
+TMP_DIR=$(mktemp -d 2>/dev/null || mktemp -d -t 'mytmpdir') # from https://unix.stackexchange.com/questions/30091/fix-or-alternative-for-mktemp-in-os-x
+</pre>
+
 
 =Date & Time=
 
